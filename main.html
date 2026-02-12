@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Kiss Day</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Bubblegum+Sans&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: linear-gradient(145deg, #ff9a9e, #fad0c4, #ffd1ff);
+    font-family: 'Pacifico', sans-serif;
+    overflow-x: hidden;
+    position: relative;
+}
+
+/* Responsive typography */
+h1 {
+    color: #ff69b4;
+    font-size: clamp(2rem, 7vw, 5rem);
+    text-align: center;
+    margin-bottom: 20px;
+    font-family: 'Bubblegum Sans', sans-serif;
+}
+
+/* Animations */
+@keyframes float {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-20px); }
+}
+@keyframes fallingSlow {
+    0% { transform: translateY(-10vh) rotate(0deg); opacity: 0; }
+    50% { opacity: 1; }
+    100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+}
+@keyframes bubblePop {
+    0% { transform: scale(1); opacity: 0; }
+    40% { opacity: 1; }
+    100% { transform: scale(1.5); opacity: 0; }
+}
+
+/* Layout */
+.content-container {
+    min-height: 100vh;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.inner-box {
+    width: 100%;
+    max-width: 650px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+/* Message box */
+.message-box {
+    background: rgba(255,255,255,0.25);
+    border-radius: 18px;
+    padding: clamp(14px, 3vw, 25px);
+    font-size: clamp(1rem, 2.5vw, 1.4rem);
+    color: #ff4fa3;
+    backdrop-filter: blur(10px);
+    margin-bottom: 15px;
+    width: 100%;
+}
+
+/* Buttons */
+button {
+    border: none;
+    cursor: pointer;
+    width: 100%;
+    max-width: 320px;
+    font-weight: 600;
+}
+
+.kiss-button {
+    background: linear-gradient(45deg, #ff6ec7, #ff9e2c);
+    color: white;
+    font-size: clamp(1.2rem, 4vw, 2rem);
+    border-radius: 40px;
+    padding: 14px 20px;
+    margin: 10px 0;
+}
+
+.play-button {
+    background: #ff477e;
+    color: white;
+    font-size: clamp(1.3rem, 4vw, 2.2rem);
+    border-radius: 40px;
+    padding: 16px 20px;
+    margin-top: 12px;
+}
+
+/* Counter */
+.kiss-counter {
+    font-size: clamp(1.6rem, 5vw, 2.5rem);
+    color: #ff69b4;
+}
+
+/* Floating hearts */
+.heart-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    pointer-events: none;
+}
+
+.falling-heart {
+    font-size: clamp(1.4rem, 4vw, 2rem);
+    position: absolute;
+    animation: bubblePop 3s linear infinite;
+}
+</style>
+</head>
+
+<body>
+
+<div id="hearts-container" class="heart-container"></div>
+
+<div class="content-container">
+    <div class="inner-box">
+
+        <h1>Happy Kiss Day, Madam Ji! 💋</h1>
+
+        <div class="message-box">
+            Total Kisses Sent:
+            <span id="kiss-counter" class="kiss-counter">00001</span>
+        </div>
+
+        <div class="message-box">
+            Baby, the kisses will never stop! 💖
+        </div>
+
+        <button id="kiss-button" class="kiss-button">
+            Tap for a Surprise Kiss! 💋
+        </button>
+
+        <button id="play-button" class="play-button">
+            Let's Play a Game! 💋
+        </button>
+
+    </div>
+</div>
+
+<script>
+const messages = [
+"Aarvi you light up my world 💔",
+"A kiss just for you, my pasandida aurat 💝",
+"You're the reason my heart beats 💕",
+"Milo toh I'll give you all the kisses",
+"You're my everything my pyaariest baby",
+"Every second with you feels magical 👉🏻👈🏻",
+"My love for you is endless Aarvi 💋",
+"Kisses for my perfect Madam Ji 😘",
+"You're the queen of my heart always 💗",
+"A little surprise, just for you 🤗"
+];
+
+let currentMessageIndex = 0;
+
+// REAL persistent counter
+let kissCount = parseInt(localStorage.getItem("kissCount")) || 1;
+const counterElement = document.getElementById('kiss-counter');
+counterElement.textContent = String(kissCount).padStart(5,'0');
+
+function updateCounter() {
+    kissCount++;
+    localStorage.setItem("kissCount", kissCount);
+    counterElement.textContent = String(kissCount).padStart(5,'0');
+
+    // little bounce animation so it feels alive
+    counterElement.style.transform = "scale(1.4)";
+    setTimeout(() => counterElement.style.transform = "scale(1)", 200);
+}
+
+function createHeart() {
+    const heart = document.createElement('div');
+    const symbols = ['💕','💖','💗','💝','💋','✨','🌸','💘'];
+    heart.innerHTML = symbols[Math.floor(Math.random() * symbols.length)];
+    heart.className = 'falling-heart';
+    heart.style.left = Math.random() * 100 + 'vw';
+    heart.style.animationDelay = Math.random() * 5 + 's';
+    document.getElementById('hearts-container').appendChild(heart);
+    setTimeout(() => heart.remove(), 8000);
+}
+
+function showMessage() {
+    currentMessageIndex = (currentMessageIndex + 1) % messages.length;
+
+    // IMPORTANT: update ONLY the second message box
+    document.querySelectorAll('.message-box')[1].textContent =
+        messages[currentMessageIndex];
+}
+
+function createKissEffect() {
+    const kiss = document.createElement('div');
+    kiss.innerHTML = '💋';
+
+    kiss.style.position = 'fixed';
+    kiss.style.left = '50%';
+    kiss.style.top = '50%';
+    kiss.style.transform = 'translate(-50%, -50%) scale(0.5)';
+    kiss.style.fontSize = '4rem';
+    kiss.style.zIndex = '9999';
+    kiss.style.pointerEvents = 'none';
+    kiss.style.transition = 'transform 0.8s ease, opacity 0.8s ease';
+    kiss.style.opacity = '1';
+
+    document.body.appendChild(kiss);
+
+    setTimeout(() => {
+        kiss.style.transform = 'translate(-50%, -50%) scale(4)';
+    }, 50);
+
+    setTimeout(() => {
+        kiss.style.opacity = '0';
+    }, 600);
+
+    setTimeout(() => {
+        kiss.remove();
+    }, 1400);
+}
+
+// CLICK EVENT
+document.getElementById('kiss-button').addEventListener('click', () => {
+    updateCounter();
+    createKissEffect();
+    showMessage();
+});
+
+document.getElementById('play-button').addEventListener('click', () => {
+    document.body.style.transition = 'opacity 0.8s';
+    document.body.style.opacity = '0';
+    setTimeout(() => {
+        window.location.href = 'game.html';
+    }, 800);
+});
+
+// background hearts
+for (let i = 0; i < 20; i++) {
+    setTimeout(createHeart, i * 400);
+}
+setInterval(createHeart, 900);
+</script>
+
+
+</body>
+</html>

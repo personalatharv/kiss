@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Kiss Game 💝</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Bubblegum+Sans&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+
+<style>
+* {
+    font-family: 'Bubblegum Sans', cursive;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+body {
+    margin: 0;
+    overflow: hidden;
+}
+
+@keyframes float {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-18px); }
+}
+
+@keyframes fall {
+    0% { transform: translateY(-60px) rotate(0); }
+    100% { transform: translateY(100vh) rotate(360deg); }
+}
+
+@keyframes gradient {
+    0% { background-position:0% 50%; }
+    50% { background-position:100% 50%; }
+    100% { background-position:0% 50%; }
+}
+
+.bg-animate {
+    background-size: 400% 400%;
+    animation: gradient 14s ease infinite;
+}
+
+.floating { animation: float 3s ease-in-out infinite; }
+.falling { animation: fall 4s linear; }
+
+.control-btn {
+    background: rgba(255,255,255,0.4);
+    backdrop-filter: blur(6px);
+    border: 2px solid rgba(255,255,255,0.6);
+}
+</style>
+</head>
+
+<body>
+
+<div id="game" class="relative h-screen bg-animate bg-gradient-to-r from-pink-200 via-purple-200 to-blue-300">
+
+    <!-- SCORE -->
+    <div class="fixed top-3 left-1/2 -translate-x-1/2 z-[9999]
+                bg-white/80 backdrop-blur-md rounded-full px-6 py-2
+                text-xl md:text-4xl font-bold shadow-xl">
+        Score: <span id="score" class="text-pink-600">0</span>
+    </div>
+
+    <!-- THEME -->
+    <div class="fixed bottom-4 right-4 md:top-4 md:bottom-auto z-50">
+        <select id="theme"
+            class="px-4 py-2 rounded-full bg-white/70 backdrop-blur-md shadow text-teal-700">
+            <option value="pink">🌸 Pink</option>
+            <option value="sunset">🌅 Sunset</option>
+            <option value="dream">✨ Dream</option>
+        </select>
+    </div>
+
+    <!-- MESSAGE -->
+    <div id="msg"
+        class="fixed top-16 left-1/2 -translate-x-1/2 z-50
+               text-lg md:text-2xl bg-white/50 backdrop-blur-md
+               px-5 py-2 rounded-full text-pink-700 font-bold">
+    </div>
+
+    <!-- MOBILE CONTROLS -->
+    <div class="md:hidden fixed bottom-28 left-0 right-0 flex justify-center gap-10 z-50">
+        <button id="left" class="control-btn w-16 h-16 rounded-full text-3xl">←</button>
+        <button id="right" class="control-btn w-16 h-16 rounded-full text-3xl">→</button>
+    </div>
+
+    <!-- PLAYER -->
+    <div id="player"
+         class="absolute bottom-8 w-16 md:w-24 h-16 md:h-24 z-40">
+        <img src="./Game.gif" class="w-full h-full object-contain floating">
+    </div>
+
+</div>
+
+<script>
+const game = document.getElementById("game");
+const player = document.getElementById("player");
+const scoreEl = document.getElementById("score");
+const msg = document.getElementById("msg");
+const theme = document.getElementById("theme");
+
+const leftBtn = document.getElementById("left");
+const rightBtn = document.getElementById("right");
+
+let score = 0;
+let pos = 0;
+let moveL = false;
+let moveR = false;
+
+function centerPlayer(){
+    pos = (game.clientWidth - player.offsetWidth)/2;
+    player.style.left = pos + "px";
+}
+window.onload = centerPlayer;
+window.onresize = centerPlayer;
+
+/* movement */
+leftBtn.ontouchstart = ()=>moveL=true;
+leftBtn.ontouchend = ()=>moveL=false;
+rightBtn.ontouchstart = ()=>moveR=true;
+rightBtn.ontouchend = ()=>moveR=false;
+
+function move(){
+    const speed = game.clientWidth<768?6:12;
+    if(moveL) pos -= speed;
+    if(moveR) pos += speed;
+
+    pos = Math.max(0, Math.min(game.clientWidth-player.offsetWidth,pos));
+    player.style.left = pos+"px";
+
+    requestAnimationFrame(move);
+}
+move();
+
+/* keyboard desktop */
+document.onkeydown=e=>{
+    if(e.key==="ArrowLeft") pos-=25;
+    if(e.key==="ArrowRight") pos+=25;
+    pos = Math.max(0, Math.min(game.clientWidth-player.offsetWidth,pos));
+    player.style.left = pos+"px";
+};
+
+/* themes */
+const themes={
+ pink:"bg-gradient-to-r from-pink-200 via-purple-200 to-blue-300",
+ sunset:"bg-gradient-to-r from-orange-200 via-pink-200 to-purple-300",
+ dream:"bg-gradient-to-r from-blue-200 via-purple-200 to-pink-200"
+};
+theme.onchange=e=>{
+ game.className="relative h-screen bg-animate "+themes[e.target.value];
+};
+
+/* kisses */
+function spawnKiss(){
+ const k=document.createElement("div");
+ k.innerHTML="💋";
+ k.className="falling absolute";
+ k.style.fontSize=(game.clientWidth<768? "2rem":"3rem");
+ k.style.left=Math.random()*(game.clientWidth-40)+"px";
+ game.appendChild(k);
+
+ const t=setInterval(()=>{
+   const r=k.getBoundingClientRect();
+   const p=player.getBoundingClientRect();
+
+   if(r.bottom>=p.top && r.left<=p.right && r.right>=p.left){
+     clearInterval(t);
+     k.remove();
+     score++;
+     scoreEl.textContent=score;
+     showMsg();
+   }
+
+   if(r.top>window.innerHeight){
+     clearInterval(t);
+     k.remove();
+   }
+ },40);
+}
+
+/* messages */
+const msgs=[
+ "Caught it 💖",
+ "Nice reflexes 😌",
+ "Pookie approves 🐻",
+ "Love collected 💋",
+ "Wow Aarvi 😭😭"
+];
+
+function showMsg(){
+ msg.textContent=msgs[Math.floor(Math.random()*msgs.length)];
+ setTimeout(()=>msg.textContent="",1500);
+}
+
+/* loops */
+setInterval(spawnKiss, game.clientWidth<768?2600:1900);
+</script>
+
+</body>
+</html>
